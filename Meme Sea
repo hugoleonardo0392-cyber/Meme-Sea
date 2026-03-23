@@ -1,0 +1,188 @@
+-- REDZ HUB
+local Redz = loadstring(game:HttpGet("https://raw.githubusercontent.com/REDzHUB/Library/main/redzlib.lua"))()
+
+local Window = Redz:MakeWindow({
+    Title = "Meme Sea ULTIMATE 😈",
+    SubTitle = "by Hugo",
+    SaveFolder = "MemeSea"
+})
+
+local Tab = Window:MakeTab({"Main","home"})
+
+local player = game.Players.LocalPlayer
+
+-- ARMAS + SOCO
+local Weapons = {
+   "Soco 👊",
+   "Floppa","Popcat","Purple Katana","Pumpkin","Portal",
+   "Yellow Blade","Pixel Sword","Bonk","Pink Hammer",
+   "Card","Flame Katana","Banana","Katana","Hanger"
+}
+
+local SelectedWeapon = "Soco 👊"
+local AutoFarm, AutoQuest, Aura, GodMode = false,false,false,false
+
+-- EQUIPAR
+local function EquipWeapon()
+   local char = player.Character
+   local backpack = player:FindFirstChild("Backpack")
+
+   if not char or not backpack then return end
+
+   if SelectedWeapon == "Soco 👊" then
+      for _,v in pairs(char:GetChildren()) do
+         if v:IsA("Tool") then v.Parent = backpack end
+      end
+   else
+      for _,v in pairs(backpack:GetChildren()) do
+         if v:IsA("Tool") and v.Name == SelectedWeapon then
+            v.Parent = char
+         end
+      end
+   end
+end
+
+-- PEGAR LEVEL
+local function GetLevel()
+    local data = player:FindFirstChild("Data")
+    if data and data:FindFirstChild("Level") then
+        return data.Level.Value
+    end
+    return 1
+end
+
+-- NPC QUEST (AJUSTÁVEL)
+local QuestNPC = "Quest"
+
+-- IR ATÉ QUEST
+local function GoToQuest()
+    for _,v in pairs(workspace:GetDescendants()) do
+        if v.Name:lower():find("quest") then
+            if v:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame
+                task.wait(0.5)
+
+                local prompt = v:FindFirstChildOfClass("ProximityPrompt")
+                if prompt then
+                    fireproximityprompt(prompt)
+                end
+            end
+        end
+    end
+end
+
+-- AUTO QUEST MELHORADO
+Tab:AddToggle({
+    Name = "Auto Quest Inteligente 📜",
+    Default = false,
+    Callback = function(v)
+        AutoQuest = v
+        while AutoQuest do
+            task.wait(3)
+            GoToQuest()
+        end
+    end
+})
+
+-- SELECIONAR ARMA
+Tab:AddDropdown({
+    Name = "Selecionar Arma ⚔️",
+    Options = Weapons,
+    Default = "Soco 👊",
+    Callback = function(v)
+        SelectedWeapon = v
+    end
+})
+
+-- AUTO FARM POR LEVEL
+Tab:AddToggle({
+    Name = "Auto Farm Level 🚀",
+    Default = false,
+    Callback = function(v)
+        AutoFarm = v
+        while AutoFarm do
+            task.wait(0.2)
+
+            local char = player.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then continue end
+
+            EquipWeapon()
+
+            for _,mob in pairs(workspace:GetDescendants()) do
+                if mob:IsA("Model") and mob:FindFirstChild("Humanoid") and mob.Humanoid.Health > 0 then
+                    
+                    local hrp = mob:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        char.HumanoidRootPart.CFrame = hrp.CFrame * CFrame.new(0,0,3)
+
+                        game:GetService("VirtualUser"):Button1Down(Vector2.new(0,0))
+
+                        game:GetService("VirtualInputManager"):SendKeyEvent(true,"Z",false,game)
+                        game:GetService("VirtualInputManager"):SendKeyEvent(true,"X",false,game)
+                        game:GetService("VirtualInputManager"):SendKeyEvent(true,"C",false,game)
+                        game:GetService("VirtualInputManager"):SendKeyEvent(true,"V",false,game)
+                    end
+                end
+            end
+        end
+    end
+})
+
+-- AURA
+Tab:AddToggle({
+    Name = "Aura + Skill ⚡",
+    Default = false,
+    Callback = function(v)
+        Aura = v
+        while Aura do
+            task.wait(0.2)
+            EquipWeapon()
+            game:GetService("VirtualUser"):Button1Down(Vector2.new(0,0))
+            game:GetService("VirtualInputManager"):SendKeyEvent(true,"Z",false,game)
+            game:GetService("VirtualInputManager"):SendKeyEvent(true,"X",false,game)
+            game:GetService("VirtualInputManager"):SendKeyEvent(true,"C",false,game)
+            game:GetService("VirtualInputManager"):SendKeyEvent(true,"V",false,game)
+        end
+    end
+})
+
+-- GOD MODE
+Tab:AddToggle({
+    Name = "God Mode 🛡️",
+    Default = false,
+    Callback = function(v)
+        GodMode = v
+        while GodMode do
+            task.wait(0.1)
+            local hum = player.Character and player.Character:FindFirstChild("Humanoid")
+            if hum then
+                hum.Health = hum.MaxHealth
+                hum:ChangeState(11)
+            end
+        end
+    end
+})
+
+-- ANDAR NA ÁGUA
+Tab:AddToggle({
+    Name = "Andar na Água 🌊",
+    Default = false,
+    Callback = function(v)
+        _G.W = v
+        while _G.W do
+            task.wait()
+            local c = player.Character
+            if c and c:FindFirstChild("HumanoidRootPart") then
+                local p = Instance.new("Part")
+                p.Size = Vector3.new(10,1,10)
+                p.Position = c.HumanoidRootPart.Position - Vector3.new(0,4,0)
+                p.Anchored = true
+                p.Transparency = 1
+                p.Parent = workspace
+                game:GetService("Debris"):AddItem(p,0.2)
+            end
+        end
+    end
+})
+
+Redz:Notify("ULTIMATE AFK PRONTO 😈🔥")
